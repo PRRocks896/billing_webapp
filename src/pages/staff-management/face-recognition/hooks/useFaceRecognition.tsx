@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import useAuth from 'hooks/useAuth';
 import useGeoLocation from 'hooks/useGeoLocation';
 import { ROWS } from 'utils/constant';
-import { getStaffList } from 'service/staff';
+import { getStaffList, updateStaff } from 'service/staff';
 import { openSnackbar } from 'api/snackbar';
 import { HeadCell, ArrangementOrder } from 'types/table';
 import Box from '@mui/material/Box';
@@ -97,6 +97,28 @@ const UseFaceRecognition = () => {
 
   const closeDialog = useCallback(() => setDialog(null), []);
 
+  const handleFaceReset = async (staffId: number) => {
+    try {
+      startLoading();
+      const { success, message }: any = await updateStaff({ faceDescriptor: null, faceRegisteredAt: null }, staffId);
+      if (success) {
+        openSnackbar({ open: true, message: 'Face registration reset successfully', variant: 'alert', alert: { color: 'success' } });
+        fetch();
+      } else {
+        openSnackbar({ open: true, message: message || 'Something went wrong', variant: 'alert', alert: { color: 'error' } });
+      }
+    } catch (error: any) {
+      openSnackbar({
+        open: true,
+        message: error?.message || error?.messageCode || 'Something went wrong',
+        variant: 'alert',
+        alert: { color: 'error' }
+      });
+    } finally {
+      stopLoading();
+    }
+  }
+
   const Column: HeadCell[] = useMemo(() => {
     const col: any[] = [
       { id: 'name', label: 'Name', align: 'left', numeric: false, disablePadding: false, isSortable: true },
@@ -166,7 +188,7 @@ const UseFaceRecognition = () => {
               {registered && isAdmin && (
                 <Tooltip title="Register face again">
                   <span>
-                    <IconButton disabled={inactive} onClick={() => openDialog('register', row)}>
+                    <IconButton disabled={inactive} onClick={() => handleFaceReset(row?.id)}>
                       <Refresh size={18} />
                     </IconButton>
                   </span>

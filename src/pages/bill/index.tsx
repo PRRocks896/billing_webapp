@@ -15,6 +15,7 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 import UseBill from "./hooks/useBill";
+import BulkUploadBill from "./component/bulkUploadBill";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
 import FormControl from "@mui/material/FormControl";
@@ -44,7 +45,8 @@ const Bill = () => {
         searchHandler,
         resetFormValue,
         onDeleteHandler,
-        closeConfirmModal
+        closeConfirmModal,
+        refreshList
     } = UseBill();
 
     const title = "Bill"
@@ -69,6 +71,9 @@ const Bill = () => {
                     </Box>
                 </Stack>
             </Stack>
+
+            {/* ── Admin: bulk upload via Excel ───────────────────────────────────────── */}
+            {isAdmin && <BulkUploadBill branchList={userList} onSuccess={refreshList} />}
 
             {/* ── Admin Filters Area ─────────────────────────────────────────────────── */}
             {isAdmin && (

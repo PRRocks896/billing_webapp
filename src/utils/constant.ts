@@ -115,6 +115,7 @@ export const UPDATE_MODULE_API = "api/module/";
 export const BILL_LIST_API = "api/bill/list";
 export const CREATE_BILL_API = "api/bill";
 export const CREATE_BULK_BILL_API = "api/bill/bulk-create";
+export const CREATE_BULK_BILL_EXCEL_API = "api/bill/bulk-create/excel";
 export const DELETE_BILL_API = "api/bill/";
 export const GET_SINGLE_BILL_API = "api/bill/";
 export const UPDATE_BILL_API = "api/bill/";

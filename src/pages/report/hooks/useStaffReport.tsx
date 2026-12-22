@@ -132,6 +132,7 @@ const useStaffReport = () => {
             startLoading();
             return await requestFn();
         } catch (error: any) {
+            console.error(error);
             openSnackbar({
                 open: true,
                 message: error?.message || errorMsg,

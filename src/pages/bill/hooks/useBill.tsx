@@ -580,7 +580,8 @@ const UseBill = () => {
         searchHandler,
         resetFormValue,
         onDeleteHandler,
-        closeConfirmModal
+        closeConfirmModal,
+        refreshList: fetch
     }
 }
 

@@ -115,22 +115,51 @@ export const getpdf = async (url: string, data: any = {}, fileName: string = 'do
   return response;
 };
 
-export const getxlsx = async (url: string, data: any = {}, fileName: string = 'document.xlsx', download: boolean = true, config: AxiosRequestConfig = {}) => {
-  const response: any = await axiosServices.post(url, data, { ...config, responseType: 'blob' });
-  if (response.status === 200) {
-    if (download) {
-      downloadBlob(response.data, fileName);
+const showExportError = (message: string) =>
+  openSnackbar({
+    open: true,
+    message,
+    variant: 'alert',
+    severity: 'error',
+    alert: {
+      color: 'error'
     }
-  } else {
-    openSnackbar({
-      open: true,
-      message: response.statusText || 'Failed to generate Excel report',
-      variant: 'alert',
-      severity: 'error',
-      alert: {
-        color: 'error'
-      }
-    });
+  });
+
+// With responseType 'blob', a JSON body also arrives as a Blob, so read it back into an object.
+const parseJsonBlob = async (blob: any) => {
+  if (!(blob instanceof Blob) || !blob.type.includes('application/json')) return null;
+  try {
+    return JSON.parse(await blob.text());
+  } catch {
+    return null;
+  }
+};
+
+// 200 + file  -> downloads it (when `download`) and returns the axios response.
+// 200 + JSON  -> no download; returns the JSON body, same shape as post().
+export const getxlsx = async (url: string, data: any = {}, fileName: string = 'document.xlsx', download: boolean = true, config: AxiosRequestConfig = {}) => {
+  let response: any;
+  try {
+    response = await axiosServices.post(url, data, { ...config, responseType: 'blob' });
+  } catch (error: any) {
+    // error bodies are Blobs too; reject with the parsed JSON so callers can read `message`
+    throw (await parseJsonBlob(error)) ?? error;
+  }
+
+  const json = await parseJsonBlob(response.data);
+  if (response.status !== 200) {
+    showExportError(json?.message || response.statusText || 'Failed to generate Excel report');
+    return json ?? response;
+  }
+
+  if (json) {
+    if (json.success === false) showExportError(json.message || 'Failed to generate Excel report');
+    return json;
+  }
+
+  if (download) {
+    downloadBlob(response.data, fileName);
   }
   return response;
 };

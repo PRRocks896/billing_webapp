@@ -42,7 +42,7 @@ export default function AuthGuard({ children }: GuardProps) {
     if (!isLoggedIn || isPendingDailyReport) return;
 
     // Routes that should never be blocked by access rights
-    const whitelistedPaths = ['/dashboard', '/daily-report', '/', '/404', '/500', '/maintenance'];
+    const whitelistedPaths = ['/dashboard', '/face-attendance', '/daily-report', '/', '/404', '/500', '/maintenance'];
     const isWhitelisted = whitelistedPaths.some(
       (path) => location.pathname === path || (path !== '/' && location.pathname.startsWith(`${path}/`))
     );

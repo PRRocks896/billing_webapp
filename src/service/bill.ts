@@ -5,6 +5,7 @@ import {
     DELETE_BILL_API,
     GET_SINGLE_BILL_API,
     CREATE_BULK_BILL_API,
+    CREATE_BULK_BILL_EXCEL_API,
     VALIDATE_GIFT_CARD_API,
     REDEEM_GIFT_CARD_API,
 } from "../utils/constant";
@@ -28,6 +29,10 @@ export const createBill = async (body: any) => {
 
 export const createBulkBill = async (body: any) => {
     return await post(CREATE_BULK_BILL_API, body);
+};
+
+export const bulkCreateBillViaExcel = async (formData: FormData) => {
+    return await post(CREATE_BULK_BILL_EXCEL_API, formData);
 };
 
 export const updateBill = async (payload: any, id: number) => {
